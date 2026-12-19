@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart School Management</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f3f6fc;color:#26334a;
+}
+.sidebar{
+  position:fixed;left:0;top:0;width:245px;height:100vh;
+  background:#123b72;color:white;padding:25px 15px;
+}
+.logo{font-size:22px;font-weight:bold;margin-bottom:35px;padding-left:10px}
+.logo span{color:#60b8ff}
+.nav button{
+  width:100%;padding:14px;margin:4px 0;border:0;
+  border-radius:8px;background:transparent;color:#dbeafe;
+  text-align:left;font-size:15px;cursor:pointer;
+}
+.nav button:hover,.nav button.active{background:#2462a8;color:white}
+.main{margin-left:245px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.topbar h1{font-size:26px}
+.topbar p{color:#78869b;margin-top:6px}
+.profile{background:white;padding:12px 18px;border-radius:10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:25px}
+.card{
+  background:white;padding:22px;border-radius:12px;
+  box-shadow:0 3px 15px #172b4d0b;border-left:4px solid #2876d1;
+}
+.card p{color:#77849a;font-size:14px}
+.card h2{font-size:28px;margin-top:12px;color:#163d72}
+.panel{background:white;padding:22px;border-radius:12px;margin-bottom:22px}
+.panel h2{font-size:19px;margin-bottom:18px}
+button.primary{
+  background:#246dcc;color:white;border:0;padding:11px 17px;
+  border-radius:7px;cursor:pointer;
+}
+button.primary:hover{background:#154f9b}
+.toolbar{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
+input,select{
+  padding:11px;border:1px solid #d7dfeb;border-radius:7px;
+  outline:none;background:white;
+}
+input:focus,select:focus{border-color:#2876d1}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid #edf0f5;font-size:14px}
+th{color:#63748d;background:#f8faff}
+.status{padding:5px 9px;border-radius:20px;font-size:12px;background:#e5f7ed;color:#19834b}
+.danger{background:#fff0f0;color:#d33}
+.section{display:none}
+.section.active{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin:15px 0}
+.form-grid input,.form-grid select{width:100%}
+.form-grid label{font-size:13px;color:#64748b;display:block;margin-bottom:6px}
+.table-wrap{overflow-x:auto}
+.notice{padding:14px;background:#eaf3ff;border-radius:8px;color:#24558d;margin-bottom:15px}
+.actions button{border:0;padding:6px 9px;border-radius:5px;cursor:pointer}
+.delete{background:#fff0f0;color:#d33}
+@media(max-width:850px){
+ .sidebar{width:190px}.main{margin-left:190px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .sidebar{position:relative;width:100%;height:auto}
+ .logo{margin-bottom:12px}
+ .nav{display:grid;grid-template-columns:repeat(2,1fr)}
+ .main{margin:0;padding:15px}
+ .cards{grid-template-columns:1fr 1fr}
+ .topbar{align-items:flex-start;gap:10px}
+ .topbar h1{font-size:21px}
+ .profile{font-size:12px}
+ .form-grid{grid-template-columns:1fr}
+ .toolbar{flex-wrap:wrap}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="logo">SMART <span>SCHOOL</span></div>
+  <nav class="nav">
+    <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+    <button onclick="showPage('students',this)">♟ Students</button>
+    <button onclick="showPage('teachers',this)">♙ Teachers</button>
+    <button onclick="showPage('classes',this)">▤ Classes</button>
+    <button onclick="showPage('attendance',this)">✓ Attendance</button>
+    <button onclick="showPage('fees',this)">৳ Fees</button>
+    <button onclick="showPage('exams',this)">✎ Exams & Results</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div>
+  <h1 id="pageTitle">Dashboard</h1>
+  <p>Welcome to Smart School Management System</p>
+ </div>
+ <div class="profile">👤 Administrator</div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section active">
+ <div class="cards">
+  <div class="card"><p>Total Students</p><h2 id="studentCount">0</h2></div>
+  <div class="card"><p>Total Teachers</p><h2 id="teacherCount">0</h2></div>
+  <div class="card"><p>Total Classes</p><h2 id="classCount">0</h2></div>
+  <div class="card"><p>Fee Records</p><h2 id="feeCount">0</h2></div>
+ </div>
+ <div class="panel">
+  <h2>Welcome to Smart School</h2>
+  <div class="notice">Manage your school's students, teachers, classes, attendance, fees and exam results from one dashboard.</div>
+  <h2>Recent Students</h2>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Name</th><th>Class</th><th>Phone</th></tr></thead>
+    <tbody id="recentStudents"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- STUDENTS -->
+<section id="students" class="section">
+ <div class="panel">
+  <h2>Register New Student</h2>
+  <form id="studentForm">
+   <div class="form-grid">
+    <div><label>Student Name</label><input id="sName" placeholder="Enter name" required></div>
+    <div><label>Father Name</label><input id="sFather" placeholder="Father name" required></div>
+    <div><label>Class</label><select id="sClass"><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option></select></div>
+    <div><label>Phone</label><input id="sPhone" placeholder="Phone number" required></div>
+   </div>
+   <button class="primary">Add Student</button>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="toolbar"><h2>Students List</h2><input id="studentSearch" placeholder="Search students..." oninput="render()"></div>
+  <div class="table-wrap"><table>
+   <thead><tr><th>ID</th><th>Name</th><th>Father</th><th>Class</th><th>Phone</th><th>Action</th></tr></thead>
+   <tbody id="studentTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- TEACHERS -->
+<section id="teachers" class="section">
+ <div class="panel">
+  <h2>Add New Teacher</h2>
+  <form id="teacherForm">
+   <div class="form-grid">
+    <div><label>Teacher Name</label><input id="tName" required placeholder="Teacher name"></div>
+    <div><label>Subject</label><input id="tSubject" required placeholder="Subject"></div>
+    <div><label>Phone</label><input id="tPhone" required placeholder="Phone number"></div>
+    <div><label>Email</label><input id="tEmail" type="email" placeholder="Email"></div>
+   </div>
+   <button class="primary">Add Teacher</button>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>Teachers List</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>ID</th><th>Name</th><th>Subject</th><th>Phone</th><th>Email</th><th>Action</th></tr></thead>
+   <tbody id="teacherTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- CLASSES -->
+<section id="classes" class="section">
+ <div class="panel">
+  <h2>Add Class</h2>
+  <form id="classForm">
+   <div class="form-grid">
+    <div><label>Class Name</label><input id="cName" placeholder="e.g. Class 11" required></div>
+    <div><label>Class Teacher</label><input id="cTeacher" placeholder="Teacher name" required></div>
+   </div>
+   <button class="primary">Add Class</button>
+  </form>
+ </div>
+ <div class="panel"><h2>Class List</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>ID</th><th>Class</th><th>Class Teacher</th><th>Action</th></tr></thead>
+   <tbody id="classTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance" class="section">
+ <div class="panel">
+  <h2>Mark Student Attendance</h2>
+  <div class="toolbar">
+   <input type="date" id="attDate">
+   <button class="primary" onclick="saveAttendance()">Save Attendance</button>
+  </div>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Student</th><th>Class</th><th>Attendance</th></tr></thead>
+   <tbody id="attendanceTable"></tbody>
+  </table></div>
+ </div>
+ <div class="panel"><h2>Attendance History</h2><div id="attendanceHistory"></div></div>
+</section>
+
+<!-- FEES -->
+<section id="fees" class="section">
+ <div class="panel">
+  <h2>Record Fee Payment</h2>
+  <form id="feeForm">
+   <div class="form-grid">
+    <div><label>Student Name</label><select id="fStudent" required></select></div>
+    <div><label>Amount (Rs.)</label><input id="fAmount" type="number" min="1" required placeholder="Amount"></div>
+    <div><label>Payment Date</label><input id="fDate" type="date" required></div>
+    <div><label>Payment Status</label><select id="fStatus"><option>Paid</option><option>Pending</option></select></div>
+   </div>
+   <button class="primary">Save Fee Record</button>
+  </form>
+ </div>
+ <div class="panel"><h2>Fee Records</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Student</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+   <tbody id="feeTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- EXAMS -->
+<section id="exams" class="section">
+ <div class="panel">
+  <h2>Add Exam Result</h2>
+  <form id="examForm">
+   <div class="form-grid">
+    <div><label>Student</label><select id="eStudent" required></select></div>
+    <div><label>Subject</label><input id="eSubject" required placeholder="Subject"></div>
+    <div><label>Obtained Marks</label><input id="eMarks" type="number" min="0" required></div>
+    <div><label>Total Marks</label><input id="eTotal" type="number" min="1" required></div>
+   </div>
+   <button class="primary">Save Result</button>
+  </form>
+ </div>
+ <div class="panel"><h2>Exam Results</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Student</th><th>Subject</th><th>Marks</th><th>Percentage</th><th>Grade</th><th>Action</th></tr></thead>
+   <tbody id="examTable"></tbody>
+  </table></div>
+ </div>
+</section>
+</main>
+
+<script>
+// DATA STORAGE
+let students=JSON.parse(localStorage.getItem("students")||"[]");
+let teachers=JSON.parse(localStorage.getItem("teachers")||"[]");
+let classes=JSON.parse(localStorage.getItem("classes")||"[]");
+let fees=JSON.parse(localStorage.getItem("fees")||"[]");
+let exams=JSON.parse(localStorage.getItem("exams")||"[]");
+let attendance=JSON.parse(localStorage.getItem("attendance")||"{}");
+
+function save(){
+ localStorage.setItem("students",JSON.stringify(students));
+ localStorage.setItem("teachers",JSON.stringify(teachers));
+ localStorage.setItem("classes",JSON.stringify(classes));
+ localStorage.setItem("fees",JSON.stringify(fees));
+ localStorage.setItem("exams",JSON.stringify(exams));
+ localStorage.setItem("attendance",JSON.stringify(attendance));
+ render();
+}
+
+// NAVIGATION
+function showPage(page,btn){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("pageTitle").textContent=
+ page.charAt(0).toUpperCase()+page.slice(1);
+ render();
+}
+
+// STUDENTS
+document.getElementById("studentForm").onsubmit=e=>{
+ e.preventDefault();
+ students.push({
+ id:"ST"+Date.now(),
+ name:sName.value.trim(),
+ father:sFather.value.trim(),
+ cls:sClass.value,
+ phone:sPhone.value.trim()
+ });
+ e.target.reset();save();
+};
+
+// TEACHERS
+document.getElementById("teacherForm").onsubmit=e=>{
+ e.preventDefault();
+ teachers.push({
+ id:"T"+Date.now(),
+ name:tName.value.trim(),
+ subject:tSubject.value.trim(),
+ phone:tPhone.value.trim(),
+ email:tEmail.value.trim()
+ });
+ e.target.reset();save();
+};
+
+// CLASSES
+document.getElementById("classForm").onsubmit=e=>{
+ e.preventDefault();
+ classes.push({id:Date.now(),name:cName.value.trim(),teacher:cTeacher.value.trim()});
+ e.target.reset();save();
+};
+
+// FEES
+document.getElementById("feeForm").onsubmit=e=>{
+ e.preventDefault();
+ fees.push({id:Date.now(),student:fStudent.value,amount:Number(fAmount.value),date:fDate.value,status:fStatus.value});
+ e.target.reset();save();
+};
+
+// EXAMS
+document.getElementById("examForm").onsubmit=e=>{
+ e.preventDefault();
+ let marks=Number(eMarks.value),total=Number(eTotal.value);
+ if(total<=0||marks<0||marks>total){alert("Please enter valid marks.");return;}
+ let p=marks/total*100;
+ exams.push({
+ id:Date.now(),student:eStudent.value,subject:eSubject.value.trim(),
+ marks,total,percentage:p.toFixed(1),
+ grade:p>=80?"A":p>=70?"B":p>=60?"C":p>=50?"D":"F"
+ });
+ e.target.reset();save();
+};
+
+// DELETE RECORD
+function removeItem(type,id){
+ if(!confirm("Are you sure you want to delete this record?"))return;
+ if(type==="students")students=students.filter(x=>x.id!==id);
+ if(type==="teachers")teachers=teachers.filter(x=>x.id!==id);
+ if(type==="classes")classes=classes.filter(x=>x.id!==id);
+ if(type==="fees")fees=fees.filter(x=>x.id!==id);
+ if(type==="exams")exams=exams.filter(x=>x.id!==id);
+ save();
+}
+
+// ATTENDANCE
+document.getElementById("attDate").value=new Date().toISOString().slice(0,10);
+
+function saveAttendance(){
+ let date=attDate.value;
+ if(!date){alert("Select a date");return;}
+ attendance[date]=attendance[date]||{};
+ students.forEach(s=>{
+  let input=document.querySelector(`[data-att="${s.id}"]`);
+  if(input)attendance[date][s.id]=input.value;
+ });
+ save();
+ alert("Attendance saved successfully!");
+}
+
+function renderAttendance(){
+ let date=attDate.value;
+ attendanceTable.innerHTML=students.map(s=>`
+ <tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.cls)}</td>
+ <td><select data-att="${s.id}">
+ <option>Present</option><option>Absent</option><option>Late</option>
+ </select></td></tr>`).join("");
+ document.querySelectorAll("[data-att]").forEach(input=>{
+  input.value=attendance[date]?.[input.dataset.att]||"Present";
+ });
+ attendanceHistory.innerHTML=Object.entries(attendance).map(([d,records])=>
+ `<p>${d}: ${Object.values(records).filter(x=>x==="Present").length} Present, ${Object.values(records).filter(x=>x==="Absent").length} Absent</p>`
+ ).join("<hr>")||"No attendance records yet.";
+}
+
+// BASIC HTML ESCAPING
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function render(){
+ studentCount.textContent=students.length;
+ teacherCount.textContent=teachers.length;
+ classCount.textContent=classes.length;
+ feeCount.textContent=fees.length;
+
+ let q=(studentSearch?.value||"").toLowerCase();
+ studentTable.innerHTML=students.filter(s=>
+  [s.name,s.father,s.cls,s.phone].some(v=>v.toLowerCase().includes(q))
+ ).map(s=>`<tr>
+ <td>${escapeHTML(s.id)}</td><td>${escapeHTML(s.name)}</td>
+ <td>${escapeHTML(s.father)}</td><td>${escapeHTML(s.cls)}</td>
+ <td>${escapeHTML(s.phone)}</td>
+ <td><button class="delete" onclick="removeItem('students','${s.id}')">Delete</button></td>
+ </tr>`).join("");
+
+ recentStudents.innerHTML=students.slice(-5).reverse().map(s=>
+ `<tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.cls)}</td><td>${escapeHTML(s.phone)}</td></tr>`
+ ).join("");
+
+ teacherTable.innerHTML=teachers.map(t=>`<tr>
+ <td>${escapeHTML(t.id)}</td><td>${escapeHTML(t.name)}</td>
+ <td>${escapeHTML(t.subject)}</td><td>${escapeHTML(t.phone)}</td>
+ <td>${escapeHTML(t.email)}</td>
+ <td><button class="delete" onclick="removeItem('teachers','${t.id}')">Delete</button></td>
+ </tr>`).join("");
+
+ classTable.innerHTML=classes.map(c=>`<tr>
+ <td>${c.id}</td><td>${escapeHTML(c.name)}</td>
+ <td>${escapeHTML(c.teacher)}</td>
+ <td><button class="delete" onclick="removeItem('classes',${c.id})">Delete</button></td>
+ </tr>`).join("");
+
+ let options=students.map(s=>`<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("");
+ fStudent.innerHTML=options||'<option value="">Add a student first</option>';
+ eStudent.innerHTML=options||'<option value="">Add a student first</option>';
+
+ feeTable.innerHTML=fees.map(f=>`<tr>
+ <td>${escapeHTML(f.student)}</td><td>Rs. ${f.amount.toLocaleString()}</td>
+ <td>${escapeHTML(f.date)}</td><td><span class="status">${escapeHTML(f.status)}</span></td>
+ <td><button class="delete" onclick="removeItem('fees',${f.id})">Delete</button></td>
+ </tr>`).join("");
+
+ examTable.innerHTML=exams.map(x=>`<tr>
+ <td>${escapeHTML(x.student)}</td><td>${escapeHTML(x.subject)}</td>
+ <td>${x.marks}/${x.total}</td><td>${x.percentage}%</td><td>${x.grade}</td>
+ <td><button class="delete" onclick="removeItem('exams',${x.id})">Delete</button></td>
+ </tr>`).join("");
+
+ if(document.getElementById("attendance").classList.contains("active"))renderAttendance();
+}
+
+render();
+</script>
+</body>
+</html>
